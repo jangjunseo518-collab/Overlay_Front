@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { authFetch, BASE_URL } from '../utils/api'
 
-function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged }) {
+function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged, onAvatarClick }) {
   const [liked, setLiked] = useState(comment.liked)
   const [likeCount, setLikeCount] = useState(comment.likeCount)
   const [showReplies, setShowReplies] = useState(false)
@@ -118,20 +118,30 @@ function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged }) {
   return (
       <div className={isReply ? 'ml-10 mt-2' : 'mt-3'}>
         <div className="flex items-start gap-2">
-          {comment.avatarProfileImageUrl ? (
-              <img
-                  src={comment.avatarProfileImageUrl}
-                  alt={comment.avatarName}
-                  className="h-7 w-7 shrink-0 rounded-full object-cover"
-              />
-          ) : (
-              <div className="h-7 w-7 shrink-0 rounded-full bg-gray-200" />
-          )}
+          <div
+              className="shrink-0 cursor-pointer"
+              onClick={() => comment.avatarId && onAvatarClick?.(comment.avatarId)}
+          >
+            {comment.avatarProfileImageUrl ? (
+                <img
+                    src={comment.avatarProfileImageUrl}
+                    alt={comment.avatarName}
+                    className="h-7 w-7 rounded-full object-cover"
+                />
+            ) : (
+                <div className="h-7 w-7 rounded-full bg-gray-200" />
+            )}
+          </div>
 
           <div className="min-w-0 flex-1">
             {!isEditing && (
                 <div className="text-sm">
-                  <p className="font-semibold text-gray-800">{comment.avatarName}</p>
+                  <p
+                      className="cursor-pointer font-semibold text-gray-800 hover:underline"
+                      onClick={() => comment.avatarId && onAvatarClick?.(comment.avatarId)}
+                  >
+                    {comment.avatarName}
+                  </p>
                   <p className="whitespace-pre-wrap break-words text-gray-700">{comment.content}</p>
                 </div>
             )}
@@ -241,6 +251,7 @@ function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged }) {
                       isReply={true}
                       onReplySubmit={onReplySubmit}
                       onCommentChanged={onCommentChanged}
+                      onAvatarClick={onAvatarClick}
                   />
               ))}
             </div>

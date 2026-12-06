@@ -364,7 +364,7 @@ function PostCard({ post, onAvatarClick, onWorldClick, showWorldBadge = true, on
           </div>
         </div>
 
-        <CommentSection postId={post.postId} />
+        <CommentSection postId={post.postId} onAvatarClick={onAvatarClick} />
 
         {showLikedList && (
             <AvatarListModal
