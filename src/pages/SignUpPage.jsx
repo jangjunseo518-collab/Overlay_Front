@@ -4,13 +4,19 @@ import { BASE_URL } from '../utils/api'
 function SignUpPage({ onSwitchToLogin, onClose, onSignUpSuccess }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [passwordConfirm, setPasswordConfirm] = useState('')
   const [nickname, setNickname] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const isMismatch = passwordConfirm.length > 0 && password !== passwordConfirm
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (isSubmitting) return
+    if (password !== passwordConfirm) {
+      alert('비밀번호가 일치하지 않습니다.')
+      return
+    }
     setIsSubmitting(true)
 
     try {
@@ -79,8 +85,25 @@ function SignUpPage({ onSwitchToLogin, onClose, onSignUpSuccess }) {
                 </button>
               </div>
               <p className="text-xs text-gray-400">
-                영문, 숫자, 특수문자(@$!%*#?&)를 포함해 8자 이상 입력해주세요.
+                영문, 숫자, 특수문자(@$!%*#?&)포함 8자 이상 입력해주세요.
               </p>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="비밀번호 확인"
+                  value={passwordConfirm}
+                  onChange={(e) => setPasswordConfirm(e.target.value)}
+                  className={`rounded-lg border px-4 py-2 outline-none ${
+                      isMismatch
+                          ? 'border-red-400 focus:border-red-500'
+                          : 'border-gray-300 focus:border-blue-500'
+                  }`}
+              />
+              {isMismatch && (
+                  <p className="text-xs text-red-500">비밀번호가 일치하지 않습니다.</p>
+              )}
             </div>
 
             <input
