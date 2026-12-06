@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import CommentSection from './CommentSection'
 import AvatarListModal from './AvatarListModal'
+import ReportModal from './ReportModal'
 import { authFetch, BASE_URL } from '../utils/api'
 
 function PostCard({ post, onAvatarClick, onWorldClick, showWorldBadge = true, onPostChanged }) {
@@ -16,6 +17,7 @@ function PostCard({ post, onAvatarClick, onWorldClick, showWorldBadge = true, on
   const [isDeleting, setIsDeleting] = useState(false)
   const [isReporting, setIsReporting] = useState(false)
   const [isLiking, setIsLiking] = useState(false)
+  const [showReportModal, setShowReportModal] = useState(false)
 
   // 더보기 관련 상태
   const [isExpanded, setIsExpanded] = useState(false)
@@ -156,17 +158,20 @@ function PostCard({ post, onAvatarClick, onWorldClick, showWorldBadge = true, on
     }
   }
 
-  const handleReport = async () => {
+  const handleReport = () => {
     if (isReporting) return
-    const reason = window.prompt('신고 사유를 입력해주세요.')
-    if (!reason || !reason.trim()) return
 
     const token = localStorage.getItem('accessToken')
-
     if (!token) {
       alert('로그인 또는 회원가입이 필요합니다.')
       return
     }
+
+    setShowReportModal(true)
+  }
+
+  const submitReport = async (reason) => {
+    if (isReporting) return
 
     setIsReporting(true)
     try {
@@ -189,6 +194,7 @@ function PostCard({ post, onAvatarClick, onWorldClick, showWorldBadge = true, on
       }
 
       alert('신고가 접수되었습니다.')
+      setShowReportModal(false)
     } catch (error) {
       alert('오류가 발생했습니다.')
       console.error(error)
@@ -366,6 +372,14 @@ function PostCard({ post, onAvatarClick, onWorldClick, showWorldBadge = true, on
                 avatars={likedAvatars}
                 onClose={() => setShowLikedList(false)}
                 onAvatarClick={onAvatarClick}
+            />
+        )}
+
+        {showReportModal && (
+            <ReportModal
+                onClose={() => setShowReportModal(false)}
+                onSubmit={submitReport}
+                isSubmitting={isReporting}
             />
         )}
       </div>

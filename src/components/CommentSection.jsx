@@ -110,7 +110,7 @@ function CommentSection({ postId }) {
          />
           <button
               onClick={handleNewCommentSubmit}
-              disabled={isSubmitting}
+              disabled={isSubmitting || !newComment.trim()}
               className="flex items-center justify-center gap-1 rounded-lg bg-blue-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-50"
           >
             {isSubmitting && (
