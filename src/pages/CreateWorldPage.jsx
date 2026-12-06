@@ -46,6 +46,10 @@ function CreateWorldPage({ onSuccess, onClose }) {
       alert('세계관 이름을 입력해주세요.')
       return
     }
+    if (!description.trim()) {
+      alert('세계관 설명을 입력해주세요.')
+      return
+    }
     setIsSubmitting(true)
 
     try {
@@ -174,7 +178,7 @@ function CreateWorldPage({ onSuccess, onClose }) {
               <div className="border-t border-gray-200 px-6 py-4">
                 <h2 className="mb-2 text-sm font-semibold text-gray-500">소개</h2>
                 <textarea
-                    placeholder="이 세계관을 소개해주세요 (선택)"
+                    placeholder="이 세계관을 소개해주세요."
                     value={description}
                     onChange={(e) => {
                       if (e.target.value.length <= MAX_DESCRIPTION_LENGTH) {

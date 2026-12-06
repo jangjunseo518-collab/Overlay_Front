@@ -90,6 +90,15 @@ function WorldFeedPage({ isLoggedIn, onClose, onAvatarClick,
   const handleUpdateInfo = async (e) => {
     e.preventDefault()
     if (isUpdatingInfo) return
+
+    if (!name.trim()) {
+      alert('세계관 이름을 입력해주세요.')
+      return
+    }
+    if (!description.trim()) {
+      alert('세계관 설명을 입력해주세요.')
+      return
+    }
     setIsUpdatingInfo(true)
 
     try {
