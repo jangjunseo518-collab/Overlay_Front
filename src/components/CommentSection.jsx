@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import CommentItem from './CommentItem'
 import { authFetch, BASE_URL } from '../utils/api'
 
-function CommentSection({ postId }) {
+function CommentSection({ postId, onAvatarClick }) {
   const [comments, setComments] = useState([])
   const [showAll, setShowAll] = useState(false)
   const [newComment, setNewComment] = useState('')
@@ -88,6 +88,7 @@ function CommentSection({ postId }) {
                 isReply={false}
                 onReplySubmit={postComment}
                 onCommentChanged={loadComments}
+                onAvatarClick={onAvatarClick}
             />
         ))}
 
