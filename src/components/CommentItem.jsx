@@ -147,7 +147,7 @@ function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged }) {
                   <div className="flex justify-end gap-2">
                     <button
                         onClick={handleUpdate}
-                        disabled={isUpdating}
+                        disabled={isUpdating || !editContent.trim()}
                         className="rounded-lg bg-blue-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-50"
                     >
                       {isUpdating ? '저장 중...' : '저장'}
@@ -219,7 +219,7 @@ function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged }) {
                   />
                   <button
                       onClick={handleReplySubmit}
-                      disabled={isSubmittingReply}
+                      disabled={isSubmittingReply || !replyContent.trim()}
                       className="flex items-center justify-center gap-1 rounded-lg bg-blue-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-50"
                   >
                     {isSubmittingReply && (
