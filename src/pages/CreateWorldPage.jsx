@@ -4,16 +4,48 @@ import { authFetch, BASE_URL } from '../utils/api'
 const MAX_NAME_LENGTH = 28
 const MAX_DESCRIPTION_LENGTH = 1000
 const MAX_GENRE_LENGTH = 30
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 
 function CreateWorldPage({ onSuccess, onClose }) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [genre, setGenre] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [coverFile, setCoverFile] = useState(null)
+  const [profileFile, setProfileFile] = useState(null)
+  const [coverPreview, setCoverPreview] = useState(null)
+  const [profilePreview, setProfilePreview] = useState(null)
+
+  const handleImageSelected = (e, setFile, setPreview) => {
+    const file = e.target.files[0]
+    if (!file) return
+    if (file.size > MAX_IMAGE_SIZE) {
+      alert('이미지는 5MB 이하만 올릴 수 있어요.')
+      e.target.value = ''
+      return
+    }
+    setFile(file)
+    setPreview(URL.createObjectURL(file))
+  }
+
+  const uploadImage = async (worldId, endpoint, fieldName, file) => {
+    const formData = new FormData()
+    formData.append(fieldName, file)
+    const response = await authFetch(
+        `${BASE_URL}/api/worlds/${worldId}/${endpoint}`,
+        { method: 'PATCH', body: formData }
+    )
+    return response.ok
+  }
+
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (isSubmitting) return
+    if (!name.trim()) {
+      alert('세계관 이름을 입력해주세요.')
+      return
+    }
     setIsSubmitting(true)
 
     try {
@@ -31,7 +63,28 @@ function CreateWorldPage({ onSuccess, onClose }) {
         return
       }
 
-      alert('세계관이 생성되었습니다!')
+      const created = await response.json()
+      let imageFailed = false
+
+      try {
+        if (profileFile) {
+          const ok = await uploadImage(created.worldId, 'profile-image', 'profileImage', profileFile)
+          if (!ok) imageFailed = true
+        }
+        if (coverFile) {
+          const ok = await uploadImage(created.worldId, 'image', 'coverImage', coverFile)
+          if (!ok) imageFailed = true
+        }
+      } catch (uploadError) {
+        console.error(uploadError)
+        imageFailed = true
+      }
+
+      alert(
+          imageFailed
+              ? '세계관은 생성됐지만 일부 이미지 업로드에 실패했어요. 세계관 페이지에서 다시 올려주세요.'
+              : '세계관이 생성되었습니다!'
+      )
       onSuccess()
     } catch (error) {
       alert('오류가 발생했습니다.')
@@ -53,20 +106,36 @@ function CreateWorldPage({ onSuccess, onClose }) {
 
           <form onSubmit={handleSubmit}>
             <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-              {/* 커버 이미지 자리 (생성 시점엔 이미지 없음, 안내만) */}
-              <div className="flex h-40 w-full items-center justify-center bg-gray-200">
-                <span className="text-sm text-gray-500">
-                  커버 이미지는 생성 후 추가할 수 있어요
-                </span>
-              </div>
+              {/* 커버 이미지 */}
+              <label className="relative flex h-40 w-full cursor-pointer items-center justify-center overflow-hidden bg-gray-200">
+                {coverPreview ? (
+                    <img src={coverPreview} alt="커버 미리보기" className="h-full w-full object-cover" />
+                ) : (
+                    <span className="text-sm text-gray-500">커버 이미지 추가 (선택)</span>
+                )}
+                <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleImageSelected(e, setCoverFile, setCoverPreview)}
+                    className="hidden"
+                />
+              </label>
 
               <div className="px-6">
-                {/* 프로필 이미지 자리 */}
-                <div className="-mt-10 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-gray-200">
-                  <span className="text-center text-[10px] text-gray-500">
-                    이미지 추가
-                  </span>
-                </div>
+                {/* 프로필 이미지 */}
+                <label className="relative z-10 -mt-10 flex h-20 w-20 cursor-pointer items-center justify-center overflow-hidden rounded-full border-4 border-white bg-gray-200">
+                  {profilePreview ? (
+                      <img src={profilePreview} alt="프로필 미리보기" className="h-full w-full object-cover" />
+                  ) : (
+                      <span className="text-center text-[10px] text-gray-500">이미지 추가</span>
+                  )}
+                  <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleImageSelected(e, setProfileFile, setProfilePreview)}
+                      className="hidden"
+                  />
+                </label>
 
                 <div className="py-4">
                   <input
