@@ -4,11 +4,14 @@ import AvatarListModal from '../components/AvatarListModal'
 import {authFetch, BASE_URL} from '../utils/api'
 import {useParams} from 'react-router-dom'
 import FloatingActionMenu from '../components/FloatingActionMenu'
+import {findConversationWith} from '../utils/dmApi'
+import {useDmUnreadCount} from '../utils/useDmUnreadCount'
 
 function AvatarProfilePage({
   onClose, onSwitchAvatar,
   onCreatePostClick, onWorldClick, onAvatarClick,
-  onCreateAvatarClick, onCreateWorldClick, onWorldListClick
+  onCreateAvatarClick, onCreateWorldClick, onWorldListClick,
+  onDmListClick, onDmRoomClick, onDmNewClick
 }) {
   const {avatarId} = useParams()
   const [avatar, setAvatar] = useState(null)
@@ -36,6 +39,11 @@ function AvatarProfilePage({
   const [isTogglingFollow, setIsTogglingFollow] = useState(false)
   const [isDeletingAvatar, setIsDeletingAvatar] = useState(false)
   const [isSwitchingAvatar, setIsSwitchingAvatar] = useState(false)
+  const [isOpeningDm, setIsOpeningDm] = useState(false)
+
+  const dmUnreadCount = useDmUnreadCount(
+      activeAvatarId !== null && Number(avatarId) === Number(activeAvatarId)
+  )
 
   const myUserId = localStorage.getItem('userId')
 
@@ -104,6 +112,12 @@ function AvatarProfilePage({
   }, [avatarId])
 
   const isMine = avatar && String(avatar.userId) === myUserId
+  const isLoggedIn = !!localStorage.getItem('accessToken')
+  const isActiveProfile =
+      activeAvatarId !== null && Number(avatarId) === Number(activeAvatarId)
+  const canSendDm =
+      isLoggedIn && activeAvatarId !== null && !isActiveProfile
+      && !!avatar && !avatar.isBot
 
   const handleUpdateInfo = async (e) => {
     e.preventDefault()
@@ -166,6 +180,27 @@ function AvatarProfilePage({
       console.error(error)
     } finally {
       setIsDeletingImage(false)
+    }
+  }
+
+  const handleOpenDm = async () => {
+    if (isOpeningDm) {
+      return
+    }
+    setIsOpeningDm(true)
+
+    try {
+      const conversationId = await findConversationWith(avatarId)
+      if (conversationId) {
+        onDmRoomClick(conversationId)
+      } else {
+        onDmNewClick(avatarId)
+      }
+    } catch (error) {
+      alert(error.message || '오류가 발생했습니다.')
+      console.error(error)
+    } finally {
+      setIsOpeningDm(false)
     }
   }
 
@@ -329,16 +364,46 @@ function AvatarProfilePage({
               )}
 
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-start justify-between gap-2">
                   <h1 className="truncate text-xl font-bold text-gray-800">{avatar.name}</h1>
 
-                  {Number(avatarId) === Number(activeAvatarId) && (
-                      <button
-                          onClick={onCreatePostClick}
-                          className="shrink-0 rounded-lg bg-blue-500 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-600 sm:px-4 sm:py-1.5 sm:text-sm"
-                      >
-                        새 포스트 작성
-                      </button>
+                  {(isActiveProfile || canSendDm) && (
+                      <div className="flex shrink-0 flex-col gap-1.5">
+                        {isActiveProfile && (
+                            <>
+                              <button
+                                  onClick={onCreatePostClick}
+                                  className="rounded-lg bg-blue-500 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-600 sm:px-4 sm:py-1.5 sm:text-sm"
+                              >
+                                새 포스트 작성
+                              </button>
+                              <button
+                                  onClick={onDmListClick}
+                                  className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 sm:px-4 sm:py-1.5 sm:text-sm"
+                              >
+                                DM 목록
+                                {dmUnreadCount > 0 && (
+                                    <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-blue-500 px-1.5 text-xs font-semibold text-white">                            {dmUnreadCount > 99 ? '99+' : dmUnreadCount}
+                          </span>
+                                )}
+                              </button>
+                            </>
+                        )}
+
+                        {canSendDm && (
+                            <button
+                                onClick={handleOpenDm}
+                                disabled={isOpeningDm}
+                                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 sm:px-4 sm:py-1.5 sm:text-sm"
+                            >
+                              {isOpeningDm && (
+                                  <span
+                                      className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"/>
+                              )}
+                              DM 보내기
+                            </button>
+                        )}
+                      </div>
                   )}
                 </div>
 
