@@ -5,6 +5,7 @@ import {authFetch, BASE_URL} from '../utils/api'
 import {useParams} from 'react-router-dom'
 import FloatingActionMenu from '../components/FloatingActionMenu'
 import {findConversationWith} from '../utils/dmApi'
+import {useDmUnreadCount} from '../utils/useDmUnreadCount'
 
 function AvatarProfilePage({
   onClose, onSwitchAvatar,
@@ -39,6 +40,10 @@ function AvatarProfilePage({
   const [isDeletingAvatar, setIsDeletingAvatar] = useState(false)
   const [isSwitchingAvatar, setIsSwitchingAvatar] = useState(false)
   const [isOpeningDm, setIsOpeningDm] = useState(false)
+
+  const dmUnreadCount = useDmUnreadCount(
+      activeAvatarId !== null && Number(avatarId) === Number(activeAvatarId)
+  )
 
   const myUserId = localStorage.getItem('userId')
 
@@ -377,6 +382,10 @@ function AvatarProfilePage({
                                   className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 sm:px-4 sm:py-1.5 sm:text-sm"
                               >
                                 DM 목록
+                                {dmUnreadCount > 0 && (
+                                    <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-blue-500 px-1.5 text-xs font-semibold text-white">                            {dmUnreadCount > 99 ? '99+' : dmUnreadCount}
+                          </span>
+                                )}
                               </button>
                             </>
                         )}

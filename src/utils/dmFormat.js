@@ -6,6 +6,13 @@ export function parseServerTime(value) {
   return new Date(hasZone ? value : `${value}+09:00`)
 }
 
+// 말풍선 옆에 표시할 시각 (예: 오후 3:12)
+export function formatClock(value) {
+  const date = parseServerTime(value)
+  if (!date) return ''
+  return date.toLocaleTimeString('ko-KR', {hour: 'numeric', minute: '2-digit'})
+}
+
 export function formatRelativeTime(value) {
   const date = parseServerTime(value)
   if (!date) return ''

@@ -51,6 +51,12 @@ export function fetchConversations() {
   return request('/conversations')
 }
 
+export function fetchMessages(conversationId, {afterId, beforeId, size = 30, markRead} = {}) {
+  return request(
+      `/conversations/${conversationId}/messages${queryString({afterId, beforeId, size, markRead})}`
+  )
+}
+
 // 내 현재 캐릭터가 받은 안 읽은 메시지 총합 (숫자)
 export async function fetchUnreadCount() {
   const data = await request('/unread-count')
@@ -61,14 +67,6 @@ export async function fetchUnreadCount() {
 export async function findConversationWith(avatarId) {
   const data = await request(`/with/${avatarId}`)
   return data.conversationId
-}
-
-// 방을 열면서 메시지를 읽음 처리한다.
-// 기본: 최신 size개, afterId: 그 이후의 새 메시지(폴링), beforeId: 그 이전 메시지(위로 더 보기)
-export function fetchMessages(conversationId, { afterId, beforeId, size = 30 } = {}) {
-  return request(
-      `/conversations/${conversationId}/messages${queryString({ afterId, beforeId, size })}`
-  )
 }
 
 // 처음 대화를 걸 때 (방이 없으면 만들어진다)

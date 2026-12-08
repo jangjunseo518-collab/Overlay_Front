@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Routes, Route, useNavigate } from 'react-router-dom'
+import {useState, useEffect} from 'react'
+import {Routes, Route, useNavigate} from 'react-router-dom'
 import LoginPage from './pages/LoginPage'
 import SignUpPage from './pages/SignUpPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
@@ -12,10 +12,12 @@ import WorldFeedPage from './pages/WorldFeedPage'
 import WorldListPage from './pages/WorldListPage'
 import TutorialModal from './components/TutorialModal'
 import DmListPage from './pages/DmListPage'
+import DmRoomPage from './pages/DmRoomPage'
 
 function App() {
   const navigate = useNavigate()
-  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('accessToken'))
+  const [isLoggedIn, setIsLoggedIn] = useState(
+      !!localStorage.getItem('accessToken'))
   const [signUpEmail, setSignUpEmail] = useState('')
   const [showTutorial, setShowTutorial] = useState(false)
 
@@ -34,10 +36,18 @@ function App() {
     navigate('/')
   }
 
+  const dmRoomProps = {
+    onBack: () => navigate('/dm'),
+    onAvatarClick: (avatarId) => navigate(`/avatar/${avatarId}`),
+    onRoomOpen: (conversationId) => navigate(`/dm/${conversationId}`,
+        {replace: true}),
+    onLoginClick: () => navigate('/login'),
+  }
+
   return (
       <>
         {showTutorial && (
-            <TutorialModal onClose={() => setShowTutorial(false)} />
+            <TutorialModal onClose={() => setShowTutorial(false)}/>
         )}
 
         <Routes>
@@ -50,7 +60,8 @@ function App() {
                     onCreateWorldClick={() => navigate('/create-world')}
                     onCreateAvatarClick={() => navigate('/create-avatar')}
                     onCreatePostClick={() => navigate('/create-post')}
-                    onAvatarClick={(avatarId) => navigate(`/avatar/${avatarId}`)}
+                    onAvatarClick={(avatarId) => navigate(
+                        `/avatar/${avatarId}`)}
                     onLogoutClick={handleLogout}
                     onWorldClick={(worldId) => navigate(`/world/${worldId}`)}
                     onWorldListClick={() => navigate('/worlds')}
@@ -140,17 +151,21 @@ function App() {
               element={
                 <AvatarProfilePage
                     onClose={() => navigate('/')}
-                    onSwitchAvatar={(newAvatarId) => navigate(`/avatar/${newAvatarId}`)}
+                    onSwitchAvatar={(newAvatarId) => navigate(
+                        `/avatar/${newAvatarId}`)}
                     onCreatePostClick={() => navigate('/create-post')}
                     onWorldClick={(worldId) => navigate(`/world/${worldId}`)}
-                    onAvatarClick={(avatarId) => navigate(`/avatar/${avatarId}`)}
+                    onAvatarClick={(avatarId) => navigate(
+                        `/avatar/${avatarId}`)}
                     onCreateAvatarClick={() => navigate('/create-avatar')}
                     onCreateWorldClick={() => navigate('/create-world')}
                     onWorldListClick={() => navigate('/worlds')}
                     onWorldListClick={() => navigate('/worlds')}
                     onDmListClick={() => navigate('/dm')}
-                    onDmRoomClick={(conversationId) => navigate(`/dm/${conversationId}`)}
-                    onDmNewClick={(targetAvatarId) => navigate(`/dm/new/${targetAvatarId}`)}
+                    onDmRoomClick={(conversationId) => navigate(
+                        `/dm/${conversationId}`)}
+                    onDmNewClick={(targetAvatarId) => navigate(
+                        `/dm/new/${targetAvatarId}`)}
                 />
               }
           />
@@ -161,7 +176,8 @@ function App() {
                 <WorldFeedPage
                     isLoggedIn={isLoggedIn}
                     onClose={() => navigate('/')}
-                    onAvatarClick={(avatarId) => navigate(`/avatar/${avatarId}`)}
+                    onAvatarClick={(avatarId) => navigate(
+                        `/avatar/${avatarId}`)}
                     onCreatePostClick={() => navigate('/create-post')}
                     onCreateAvatarClick={() => navigate('/create-avatar')}
                     onCreateWorldClick={() => navigate('/create-world')}
@@ -184,10 +200,21 @@ function App() {
               element={
                 <DmListPage
                     onClose={() => navigate('/')}
-                    onAvatarClick={(avatarId) => navigate(`/avatar/${avatarId}`)}
-                    onDmRoomClick={(conversationId) => navigate(`/dm/${conversationId}`)}
+                    onAvatarClick={(avatarId) => navigate(
+                        `/avatar/${avatarId}`)}
+                    onDmRoomClick={(conversationId) => navigate(
+                        `/dm/${conversationId}`)}
                     onLoginClick={() => navigate('/login')}
                 />
+              }
+          />
+          <Route path="/dm/new/:avatarId" element={<DmRoomPage {...dmRoomProps}
+                />
+              }
+          />
+          <Route path="/dm/:conversationId"
+                 element={<DmRoomPage {...dmRoomProps}
+                 />
               }
           />
         </Routes>

@@ -3,6 +3,7 @@ import PostCard from '../components/PostCard'
 import DeleteAccountModal from '../components/DeleteAccountModal'
 import AvatarListModal from '../components/AvatarListModal'
 import { authFetch, BASE_URL } from '../utils/api'
+import {useDmUnreadCount} from '../utils/useDmUnreadCount'
 
 function FeedPage({ isLoggedIn, onLoginClick, onCreateWorldClick,
   onCreateAvatarClick, onCreatePostClick, onAvatarClick, onLogoutClick,
@@ -21,6 +22,8 @@ function FeedPage({ isLoggedIn, onLoginClick, onCreateWorldClick,
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [latestSeenPostId, setLatestSeenPostId] = useState(null)
   const [newPostCount, setNewPostCount] = useState(0)
+
+  const dmUnreadCount = useDmUnreadCount(isLoggedIn && !!myActiveAvatar)
 
   const loadGlobalFeed = (pageNum = 0, append = false) => {
     const token = localStorage.getItem('accessToken')
@@ -202,18 +205,24 @@ function FeedPage({ isLoggedIn, onLoginClick, onCreateWorldClick,
               )}
 
               {isLoggedIn && myActiveAvatar && (
-                  <button
-                      onClick={() => onAvatarClick(myActiveAvatar.avatarId)}
-                      className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-gray-200"
-                  >
-                    {myActiveAvatar.profileImageUrl && (
-                        <img
-                            src={myActiveAvatar.profileImageUrl}
-                            alt={myActiveAvatar.name}
-                            className="h-full w-full object-cover"
-                        />
+                  <div className="relative shrink-0">
+                    <button
+                        onClick={() => onAvatarClick(myActiveAvatar.avatarId)}
+                        className="h-9 w-9 overflow-hidden rounded-full bg-gray-200"
+                    >
+                      {myActiveAvatar.profileImageUrl && (
+                          <img
+                              src={myActiveAvatar.profileImageUrl}
+                              alt={myActiveAvatar.name}
+                              className="h-full w-full object-cover"
+                          />
+                      )}
+                    </button>
+                    {dmUnreadCount > 0 && (
+                        <span
+                            className="pointer-events-none absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-blue-500"/>
                     )}
-                  </button>
+                  </div>
               )}
 
               <div className="relative" ref={menuRef}>
