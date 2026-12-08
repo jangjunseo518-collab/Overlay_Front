@@ -11,6 +11,7 @@ import AvatarProfilePage from './pages/AvatarProfilePage'
 import WorldFeedPage from './pages/WorldFeedPage'
 import WorldListPage from './pages/WorldListPage'
 import TutorialModal from './components/TutorialModal'
+import DmListPage from './pages/DmListPage'
 
 function App() {
   const navigate = useNavigate()
@@ -175,6 +176,17 @@ function App() {
                 <WorldListPage
                     onClose={() => navigate('/')}
                     onWorldClick={(worldId) => navigate(`/world/${worldId}`)}
+                />
+              }
+          />
+          <Route
+              path="/dm"
+              element={
+                <DmListPage
+                    onClose={() => navigate('/')}
+                    onAvatarClick={(avatarId) => navigate(`/avatar/${avatarId}`)}
+                    onDmRoomClick={(conversationId) => navigate(`/dm/${conversationId}`)}
+                    onLoginClick={() => navigate('/login')}
                 />
               }
           />
