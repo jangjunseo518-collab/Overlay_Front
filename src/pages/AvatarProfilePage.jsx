@@ -117,7 +117,7 @@ function AvatarProfilePage({
       activeAvatarId !== null && Number(avatarId) === Number(activeAvatarId)
   const canSendDm =
       isLoggedIn && activeAvatarId !== null && !isActiveProfile
-      && !!avatar && !avatar.isBot
+      && !!avatar
 
   const handleUpdateInfo = async (e) => {
     e.preventDefault()
