@@ -39,6 +39,25 @@ function pollDelay(idleCount) {
   return 10000
 }
 
+// 자리 비움: 남은 시간을 "3:05" 형태로
+function formatCountdown(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${minutes}:${String(seconds).padStart(2, '0')}`
+}
+
+// 자리 비움: 끝나는 시각을 "오후 5시" 형태로 (브라우저의 현지 시간 기준)
+function formatClockTime(ms) {
+  const d = new Date(ms)
+  const hour = d.getHours()
+  const minute = d.getMinutes()
+  const period = hour < 12 ? '오전' : '오후'
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12
+  return minute === 0
+      ? `${period} ${hour12}시`
+      : `${period} ${hour12}시 ${minute}분`
+}
+
 function DmRoom({
   conversationId, avatarId,
   onBack, onAvatarClick, onRoomOpen, onLoginClick
@@ -55,6 +74,9 @@ function DmRoom({
   const [isSending, setIsSending] = useState(false)
   const [isLeaving, setIsLeaving] = useState(false) // F-4-2
   const [hasUnseenBelow, setHasUnseenBelow] = useState(false)
+  // 봇이 자리를 비운 상태: until은 끝나는 시각(ms), reason은 COOLDOWN/ERROR/LIMIT
+  const [away, setAway] = useState(null)
+  const [nowMs, setNowMs] = useState(() => Date.now())
 
   const prevScrollHeightRef = useRef(null)
   const scrollRequestRef = useRef(true) // F-4-2: 다음 렌더 뒤 맨 아래로 내려갈지
@@ -65,10 +87,23 @@ function DmRoom({
   const lastMessageId =
       messages.length > 0 ? messages[messages.length - 1].messageId : null
 
+  // 서버가 준 남은 초를 이 브라우저의 시계 기준 끝나는 시각으로 바꾼다
+  const applyAway = (data) => {
+    const seconds = data.botAwaySeconds ?? 0
+    if (seconds > 0) {
+      const now = Date.now()
+      setNowMs(now)
+      setAway({until: now + seconds * 1000, reason: data.botAwayReason})
+    } else {
+      setAway(null)
+    }
+  }
+
   const applyDetail = (data) => {
     setMessages(data.messages)
     setHasMoreOlder(data.hasMoreOlder)
     setPartnerLastReadId(data.partnerLastReadId ?? 0)
+    applyAway(data)
     setPartner({
       characterId: data.partnerCharacterId,
       name: data.partnerName,
@@ -179,6 +214,7 @@ function DmRoom({
         }
 
         setPartnerLastReadId(data.partnerLastReadId ?? 0)
+        applyAway(data)
         setPartner((prev) =>
             prev && prev.left !== data.partnerLeft
                 ? {...prev, left: data.partnerLeft}
@@ -274,6 +310,22 @@ function DmRoom({
     }
   }, [isLoading, lastMessageId])
 
+  // 자리 비움 중에는 1초마다 시계를 갱신하고, 끝나면 입력을 풀어 준다
+  useEffect(() => {
+    if (!away) {
+      return
+    }
+    const id = setInterval(() => {
+      const now = Date.now()
+      if (now >= away.until) {
+        setAway(null)
+      } else {
+        setNowMs(now)
+      }
+    }, 1000)
+    return () => clearInterval(id)
+  }, [away])
+
   // 새 메시지 배너: 맨 아래 근처에 도달하면 사라진다
   useEffect(() => {
     const handleScroll = () => {
@@ -306,9 +358,11 @@ function DmRoom({
     }
   }
 
+  const isAway = away !== null && nowMs < away.until
+
   const handleSend = async () => {
     const content = input.trim()
-    if (!content || isSending || partner?.left) {
+    if (!content || isSending || isAway || partner?.left) {
       return
     }
     setIsSending(true)
@@ -374,6 +428,14 @@ function DmRoom({
 
   if (isLoading || !partner) {
     return <div className="p-6 text-center text-gray-400">불러오는 중...</div>
+  }
+
+  let awayMessage = ''
+  if (isAway) {
+    const remaining = Math.max(0, Math.ceil((away.until - nowMs) / 1000))
+    awayMessage = away.reason === 'LIMIT'
+        ? `${partner.name}님은 오늘 더 이야기하기 어려워요 · ${formatClockTime(away.until)}쯤 다시 대화할 수 있어요`
+        : `${partner.name}님이 잠시 자리를 비웠어요 · ${formatCountdown(remaining)} 뒤에 다시 대화할 수 있어요`
   }
 
   return (
@@ -487,28 +549,36 @@ function DmRoom({
                   상대방이 나갔습니다. 더 이상 메시지를 보낼 수 없어요.
                 </p>
             ) : (
-                <div className="flex items-end gap-2">
+                <>
+                  {isAway && (
+                      <p className="mb-2 rounded-lg bg-gray-100 px-3 py-2 text-center text-xs text-gray-500">
+                        {awayMessage}
+                      </p>
+                  )}
+                  <div className="flex items-end gap-2">
                 <textarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKeyDown}
                     maxLength={MAX_LENGTH}
                     rows={1}
-                    placeholder="메시지를 입력하세요"
-                    className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-lg border border-gray-300 px-3 py-2 text-base outline-none focus:border-blue-500"
+                    disabled={isAway}
+                    placeholder={isAway ? '지금은 메시지를 보낼 수 없어요' : '메시지를 입력하세요'}
+                    className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-lg border border-gray-300 px-3 py-2 text-base outline-none focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-400"
                 />
-                  <button
-                      onClick={handleSend}
-                      disabled={isSending || !input.trim()}
-                      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-blue-500 px-4 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-50"
-                  >
-                    {isSending && (
-                        <span
-                            className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"/>
-                    )}
-                    보내기
-                  </button>
-                </div>
+                    <button
+                        onClick={handleSend}
+                        disabled={isSending || isAway || !input.trim()}
+                        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-blue-500 px-4 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-50"
+                    >
+                      {isSending && (
+                          <span
+                              className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"/>
+                      )}
+                      보내기
+                    </button>
+                  </div>
+                </>
             )}
 
             {!partner.left && input.length > 900 && (
