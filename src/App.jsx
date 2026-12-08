@@ -146,6 +146,10 @@ function App() {
                     onCreateAvatarClick={() => navigate('/create-avatar')}
                     onCreateWorldClick={() => navigate('/create-world')}
                     onWorldListClick={() => navigate('/worlds')}
+                    onWorldListClick={() => navigate('/worlds')}
+                    onDmListClick={() => navigate('/dm')}
+                    onDmRoomClick={(conversationId) => navigate(`/dm/${conversationId}`)}
+                    onDmNewClick={(targetAvatarId) => navigate(`/dm/new/${targetAvatarId}`)}
                 />
               }
           />
