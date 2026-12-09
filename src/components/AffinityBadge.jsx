@@ -11,7 +11,7 @@ const STEPS = [
 const ORDER = {STRANGER: 0, ACQUAINTANCE: 1, CLOSE: 2}
 const MIN_FILL = 0.08
 
-function AffinityBadge({myAvatarId, botAvatarId}) {
+function AffinityBadge({myAvatarId, botAvatarId, refreshKey = 0}) {
   const [status, setStatus] = useState(null)
 
   useEffect(() => {
@@ -33,7 +33,7 @@ function AffinityBadge({myAvatarId, botAvatarId}) {
     return () => {
       cancelled = true
     }
-  }, [myAvatarId, botAvatarId])
+  }, [myAvatarId, botAvatarId, refreshKey])
 
   if (!status) {
     return null

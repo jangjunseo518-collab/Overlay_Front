@@ -28,6 +28,8 @@ function AvatarProfilePage({
   const [myAvatars, setMyAvatars] = useState([])
   const [showAvatarSwitch, setShowAvatarSwitch] = useState(false)
   const [activeAvatarId, setActiveAvatarId] = useState(null)
+  // 추가: 값이 바뀌면 호감도 게이지를 다시 불러온다 (소개글 저장, 팔로우 직후)
+  const [affinityVersion, setAffinityVersion] = useState(0)
 
   const [showFollowers, setShowFollowers] = useState(false)
   const [showFollowings, setShowFollowings] = useState(false)
@@ -233,6 +235,7 @@ function AvatarProfilePage({
         return
       }
 
+      setAffinityVersion((v) => v + 1) // 추가: 팔로우 보너스가 반영된 게이지를 다시 불러온다
       loadAvatar()
     } catch (error) {
       alert('오류가 발생했습니다.')
@@ -371,6 +374,7 @@ function AvatarProfilePage({
                         key={`${activeAvatarId}-${avatarId}`}
                         myAvatarId={activeAvatarId}
                         botAvatarId={Number(avatarId)}
+                        refreshKey={affinityVersion}
                     />
                 )}
               </div>
@@ -634,6 +638,7 @@ function AvatarProfilePage({
                   myAvatarId={activeAvatarId}
                   botAvatarId={Number(avatarId)}
                   botName={avatar.name}
+                  onSaved={() => setAffinityVersion((v) => v + 1)}
               />
           )}
 

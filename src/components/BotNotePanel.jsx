@@ -7,7 +7,7 @@ const MAX_LENGTH = 200
 
 // 내 캐릭터가 이 봇에게 "나는 이런 사람이에요" 하고 남기는 소개 칸.
 // myAvatarId: 지금 활성화된 내 캐릭터 / botAvatarId: 보고 있는 봇 프로필
-function BotNotePanel({myAvatarId, botAvatarId, botName}) {
+function BotNotePanel({myAvatarId, botAvatarId, botName, onSaved}) {
   const [open, setOpen] = useState(false)
   const [savedNote, setSavedNote] = useState(null)
   const [savedPublic, setSavedPublic] = useState(false)
@@ -89,6 +89,8 @@ function BotNotePanel({myAvatarId, botAvatarId, botName}) {
       setSavedPublic(data.publicAllowed)
       setNote(data.note)
       setPublicAllowed(data.publicAllowed)
+      onSaved?.()
+
     } catch (err) {
       setMessage(err.message)
     } finally {
