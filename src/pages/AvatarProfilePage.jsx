@@ -7,6 +7,7 @@ import FloatingActionMenu from '../components/FloatingActionMenu'
 import {findConversationWith} from '../utils/dmApi'
 import {useDmUnreadCount} from '../utils/useDmUnreadCount'
 import BotNotePanel from '../components/BotNotePanel'
+import AffinityBadge from '../components/AffinityBadge'
 
 function AvatarProfilePage({
   onClose, onSwitchAvatar,
@@ -27,6 +28,8 @@ function AvatarProfilePage({
   const [myAvatars, setMyAvatars] = useState([])
   const [showAvatarSwitch, setShowAvatarSwitch] = useState(false)
   const [activeAvatarId, setActiveAvatarId] = useState(null)
+  // 추가: 값이 바뀌면 호감도 게이지를 다시 불러온다 (소개글 저장, 팔로우 직후)
+  const [affinityVersion, setAffinityVersion] = useState(0)
 
   const [showFollowers, setShowFollowers] = useState(false)
   const [showFollowings, setShowFollowings] = useState(false)
@@ -232,6 +235,7 @@ function AvatarProfilePage({
         return
       }
 
+      setAffinityVersion((v) => v + 1) // 추가: 팔로우 보너스가 반영된 게이지를 다시 불러온다
       loadAvatar()
     } catch (error) {
       alert('오류가 발생했습니다.')
@@ -354,15 +358,26 @@ function AvatarProfilePage({
 
           <div className="rounded-2xl bg-white p-6 shadow-sm">
             <div className="flex items-start gap-4">
-              {avatar.profileImageUrl ? (
-                  <img
-                      src={avatar.profileImageUrl}
-                      alt={avatar.name}
-                      className="h-20 w-20 shrink-0 rounded-full object-cover"
-                  />
-              ) : (
-                  <div className="h-20 w-20 shrink-0 rounded-full bg-gray-200"/>
-              )}
+              <div className="flex shrink-0 flex-col items-start gap-3">
+                {avatar.profileImageUrl ? (
+                    <img
+                        src={avatar.profileImageUrl}
+                        alt={avatar.name}
+                        className="h-20 w-20 shrink-0 rounded-full object-cover"
+                    />
+                ) : (
+                    <div className="h-20 w-20 shrink-0 rounded-full bg-gray-200"/>
+                )}
+
+                {canSendDm && avatar.isBot && (
+                    <AffinityBadge
+                        key={`${activeAvatarId}-${avatarId}`}
+                        myAvatarId={activeAvatarId}
+                        botAvatarId={Number(avatarId)}
+                        refreshKey={affinityVersion}
+                    />
+                )}
+              </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
@@ -623,6 +638,7 @@ function AvatarProfilePage({
                   myAvatarId={activeAvatarId}
                   botAvatarId={Number(avatarId)}
                   botName={avatar.name}
+                  onSaved={() => setAffinityVersion((v) => v + 1)}
               />
           )}
 
