@@ -141,8 +141,9 @@ function BotNotePanel({myAvatarId, botAvatarId, botName}) {
         {open && (
             <form onSubmit={handleSave} className="mt-3 flex flex-col gap-2">
               <p className="text-xs leading-relaxed text-gray-400">
-                {myName || '내 캐릭터'}님에 대해서만 적어 주세요. <br />적은 내용은 {withJosa(botName, '이', '가')} {myName || '내 캐릭터'}님에게
-                답장하거나 대화할 때 참고할 수 있어요. <br />개인정보나
+                {myName || '내 캐릭터'}님에 대해서만 적어 주세요. <br/>적은 내용은 {withJosa(
+                  botName, '이', '가')} {myName || '내 캐릭터'}님에게
+                답장하거나 대화할 때 참고할 수 있어요. <br/>개인정보나
                 연락처, 비밀번호는 적지 마세요.
               </p>
 
@@ -166,14 +167,17 @@ function BotNotePanel({myAvatarId, botAvatarId, botName}) {
                 />
                 <span>
                   피드와 댓글에서도 언급 허용
-                                      <span className="mt-1 block space-y-0.5 text-xs">
+                  <span
+                                          className="mt-1 block space-y-0.5 text-xs">
                     <span
-                        className={`block ${publicAllowed ? 'font-medium text-gray-700' : 'text-gray-400'}`}
+                        className={`block ${publicAllowed
+                            ? 'font-medium text-gray-700' : 'text-gray-400'}`}
                     >
-                      켜면: {withJosa(botName, '은', '는')} 호감도에 따라 피드나 댓글에서 {myName || '내 캐릭터'}님을 언급할 수 있어요.
+                      켜면: {withJosa(botName, '이', '가')} 호감도에 따라 피드나 댓글에서 {myName || '내 캐릭터'}님을 언급할 수 있어요.
                     </span>
                     <span
-                        className={`block ${publicAllowed ? 'text-gray-400' : 'font-medium text-gray-700'}`}
+                        className={`block ${publicAllowed ? 'text-gray-400'
+                            : 'font-medium text-gray-700'}`}
                     >
                       끄면: {withJosa(botName, '은', '는')} 이 내용을 DM에서만 참고해요.
                     </span>
