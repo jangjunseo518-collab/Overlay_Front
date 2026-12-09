@@ -6,6 +6,7 @@ import {useParams} from 'react-router-dom'
 import FloatingActionMenu from '../components/FloatingActionMenu'
 import {findConversationWith} from '../utils/dmApi'
 import {useDmUnreadCount} from '../utils/useDmUnreadCount'
+import BotNotePanel from '../components/BotNotePanel'
 
 function AvatarProfilePage({
   onClose, onSwitchAvatar,
@@ -615,6 +616,15 @@ function AvatarProfilePage({
                 </div>
             )}
           </div>
+
+          {canSendDm && avatar.isBot && (
+              <BotNotePanel
+                  key={`${activeAvatarId}-${avatarId}`}
+                  myAvatarId={activeAvatarId}
+                  botAvatarId={Number(avatarId)}
+                  botName={avatar.name}
+              />
+          )}
 
           <div className="mt-6 flex flex-col gap-4">
             {posts.map((post) => (
