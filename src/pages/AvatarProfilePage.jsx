@@ -647,7 +647,12 @@ function AvatarProfilePage({
                 <PostCard
                     key={post.postId}
                     post={post}
-                    onAvatarClick={() => {}}
+                    onAvatarClick={(clickedAvatarId) => {
+                      // 지금 보고 있는 캐릭터 자신이면 이동하지 않고, 다른 캐릭터면 그 프로필로 이동
+                      if (Number(clickedAvatarId) !== Number(avatarId)) {
+                        onAvatarClick(clickedAvatarId)
+                      }
+                    }}
                     onWorldClick={onWorldClick}
                     showWorldBadge={true}
                     onPostChanged={loadPosts}

@@ -1,5 +1,19 @@
 import { useState } from 'react'
 import { authFetch, BASE_URL } from '../utils/api'
+import { shouldSubmitOnEnter } from '../utils/enterSubmit'
+
+// 답글을 깊이와 상관없이 한 줄로 펼친다 (작성 시각순)
+function flattenReplies(replies) {
+  const result = []
+  const walk = (list) => {
+    list.forEach((reply) => {
+      result.push(reply)
+      walk(reply.replies ?? [])
+    })
+  }
+  walk(replies ?? [])
+  return result.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+}
 
 function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged, onAvatarClick }) {
   const [liked, setLiked] = useState(comment.liked)
@@ -15,6 +29,7 @@ function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged, onAvat
 
   const myUserId = localStorage.getItem('userId')
   const isMine = String(comment.userId) === myUserId
+  const allReplies = isReply ? [] : flattenReplies(comment.replies)
 
   const handleToggleLike = async () => {
     const token = localStorage.getItem('accessToken')
@@ -177,21 +192,19 @@ function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged, onAvat
 
             {!isEditing && (
                 <div className="mt-1 flex items-center gap-3 text-xs text-gray-400">
-                  {!isReply && (
-                      <button
-                          onClick={() => setShowReplyInput((prev) => !prev)}
-                          className="hover:text-gray-600"
-                      >
-                        답글쓰기
-                      </button>
-                  )}
+                  <button
+                      onClick={() => setShowReplyInput((prev) => !prev)}
+                      className="hover:text-gray-600"
+                  >
+                    답글쓰기
+                  </button>
 
-                  {!isReply && comment.replies.length > 0 && (
+                  {!isReply && allReplies.length > 0 && (
                       <button
                           onClick={() => setShowReplies((prev) => !prev)}
                           className="hover:text-gray-600"
                       >
-                        {showReplies ? '답글 숨기기' : `답글보기(${comment.replies.length})`}
+                        {showReplies ? '답글 숨기기' : `답글보기(${allReplies.length})`}
                       </button>
                   )}
 
@@ -223,6 +236,12 @@ function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged, onAvat
                   <textarea
                       value={replyContent}
                       onChange={(e) => setReplyContent(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (shouldSubmitOnEnter(e)) {
+                          e.preventDefault()
+                          handleReplySubmit()
+                        }
+                      }}
                       placeholder="답글 달기..."
                       rows={1}
                       className="flex-1 resize-none rounded-lg border border-gray-300 px-3 py-1.5 text-base outline-none focus:border-blue-500"
@@ -244,7 +263,7 @@ function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged, onAvat
 
         {!isReply && showReplies && (
             <div>
-              {comment.replies.map((reply) => (
+              {allReplies.map((reply) => (
                   <CommentItem
                       key={reply.commentId}
                       comment={reply}
