@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import CommentItem from './CommentItem'
 import { authFetch, BASE_URL } from '../utils/api'
+import { shouldSubmitOnEnter } from '../utils/enterSubmit'
 
 function CommentSection({ postId, onAvatarClick }) {
   const [comments, setComments] = useState([])
@@ -102,13 +103,19 @@ function CommentSection({ postId, onAvatarClick }) {
         )}
 
         <div className="mt-3 flex gap-2">
-         <textarea
-             value={newComment}
-             onChange={(e) => setNewComment(e.target.value)}
-             placeholder="댓글 달기..."
-             rows={1}
-             className="flex-1 resize-none rounded-lg border border-gray-300 px-3 py-1.5 text-base outline-none focus:border-blue-500"
-         />
+                  <textarea
+                      value={newComment}
+                      onChange={(e) => setNewComment(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (shouldSubmitOnEnter(e)) {
+                          e.preventDefault()
+                          handleNewCommentSubmit()
+                        }
+                      }}
+                      placeholder="댓글 달기..."
+                      rows={1}
+                      className="flex-1 resize-none rounded-lg border border-gray-300 px-3 py-1.5 text-base outline-none focus:border-blue-500"
+                  />
           <button
               onClick={handleNewCommentSubmit}
               disabled={isSubmitting || !newComment.trim()}
