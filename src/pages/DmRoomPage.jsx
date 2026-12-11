@@ -1,5 +1,5 @@
 import {useState, useEffect, useLayoutEffect, useRef} from 'react'
-import {useParams} from 'react-router-dom'
+import {useParams, useLocation, useNavigate} from 'react-router-dom'
 import {BASE_URL} from '../utils/api'
 import {
   DmApiError,
@@ -63,6 +63,8 @@ function DmRoom({
   onBack, onAvatarClick, onRoomOpen, onLoginClick
 }) {
   const isLoggedIn = !!localStorage.getItem('accessToken')
+  const location = useLocation()
+  const navigate = useNavigate()
 
   const [messages, setMessages] = useState([])
   const [partner, setPartner] = useState(null)
@@ -71,6 +73,8 @@ function DmRoom({
   const [isLoading, setIsLoading] = useState(true)
   const [isLoadingOlder, setIsLoadingOlder] = useState(false)
   const [input, setInput] = useState('')
+  // 댓글에서 이어가기로 들어왔을 때 인용할 댓글 {commentId, authorName, content}
+  const [quote, setQuote] = useState(location.state?.quote ?? null)
   const [isSending, setIsSending] = useState(false)
   const [isLeaving, setIsLeaving] = useState(false) // F-4-2
   const [hasUnseenBelow, setHasUnseenBelow] = useState(false)
@@ -360,6 +364,12 @@ function DmRoom({
 
   const isAway = away !== null && nowMs < away.until
 
+  const clearQuote = () => {
+    setQuote(null)
+    // 새로고침이나 뒤로 가기로 인용이 다시 나타나지 않게 이동 기록의 state도 비운다
+    navigate(location.pathname, {replace: true, state: null})
+  }
+
   const handleSend = async () => {
     const content = input.trim()
     if (!content || isSending || isAway || partner?.left) {
@@ -369,7 +379,8 @@ function DmRoom({
 
     try {
       if (conversationId) {
-        const sent = await sendToConversation(conversationId, content)
+        const sent = await sendToConversation(
+            conversationId, content, quote)
         idleCountRef.current = 0
         scrollRequestRef.current = true
         setMessages((prev) =>
@@ -378,11 +389,15 @@ function DmRoom({
                 : [...prev, sent]
         )
         setInput('')
+        if (quote) clearQuote()
       } else {
-        const sent = await sendToAvatar(Number(avatarId), content)
+        const sent = await sendToAvatar(
+            Number(avatarId), content, quote)
         onRoomOpen(sent.conversationId)
       }
-    } catch (error) {
+    }
+
+    catch (error) {
       if (error instanceof DmApiError && error.status === 409) {
         setPartner((prev) => (prev ? {...prev, left: true} : prev))
       }
@@ -513,6 +528,18 @@ function DmRoom({
                               : 'rounded-bl-md bg-white text-gray-800 shadow-sm'
                       }`}
                   >
+                    {m.quote && (
+                        <div
+                            className={`mb-1.5 border-b pb-1.5 text-xs ${
+                                m.mine
+                                    ? 'border-white/30 text-blue-100'
+                                    : 'border-gray-200 text-gray-500'
+                            }`}
+                        >
+                          <p className="font-semibold">{m.quote.authorName}에게 답장</p>
+                          <p className="line-clamp-2">{m.quote.content}</p>
+                        </div>
+                    )}
                     {m.content}
                   </div>
                   <div
@@ -554,6 +581,24 @@ function DmRoom({
                       <p className="mb-2 rounded-lg bg-gray-100 px-3 py-2 text-center text-xs text-gray-500">
                         {awayMessage}
                       </p>
+                  )}
+                  {quote && (
+                      <div className="mb-2 flex items-start justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-blue-500">
+                            {quote.authorName}에게 답장
+                          </p>
+                          <p className="truncate text-sm text-gray-700">{quote.content}</p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={clearQuote}
+                            aria-label="인용 취소"
+                            className="shrink-0 text-gray-400 hover:text-gray-600"
+                        >
+                          ✕
+                        </button>
+                      </div>
                   )}
                   <div className="flex items-end gap-2">
                 <textarea

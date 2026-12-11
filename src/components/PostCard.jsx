@@ -3,6 +3,8 @@ import CommentSection from './CommentSection'
 import AvatarListModal from './AvatarListModal'
 import ReportModal from './ReportModal'
 import { authFetch, BASE_URL } from '../utils/api'
+import { useNavigate } from 'react-router-dom'
+import { findConversationWith } from '../utils/dmApi'
 
 function PostCard({ post, onAvatarClick, onWorldClick, showWorldBadge = true, onPostChanged }) {
   const [liked, setLiked] = useState(post.liked)
@@ -18,6 +20,8 @@ function PostCard({ post, onAvatarClick, onWorldClick, showWorldBadge = true, on
   const [isReporting, setIsReporting] = useState(false)
   const [isLiking, setIsLiking] = useState(false)
   const [showReportModal, setShowReportModal] = useState(false)
+  const navigate = useNavigate()
+  const [isOpeningDm, setIsOpeningDm] = useState(false)
 
   // 더보기 관련 상태
   const [isExpanded, setIsExpanded] = useState(false)
@@ -155,6 +159,35 @@ function PostCard({ post, onAvatarClick, onWorldClick, showWorldBadge = true, on
       console.error(error)
     } finally {
       setIsDeleting(false)
+    }
+  }
+
+  // 이 피드를 인용해서 DM으로 이어간다 (방이 있으면 그 방, 없으면 새 방)
+  const handleContinueInDm = async () => {
+    if (isOpeningDm || !post.characterId) return
+
+    if (!localStorage.getItem('accessToken')) {
+      alert('로그인 또는 회원가입이 필요합니다.')
+      return
+    }
+    setIsOpeningDm(true)
+
+    try {
+      const quote = {
+        postId: post.postId,
+        authorName: post.characterName,
+        content: post.content,
+      }
+      const conversationId = await findConversationWith(post.characterId)
+      navigate(
+          conversationId ? `/dm/${conversationId}` : `/dm/new/${post.characterId}`,
+          { state: { quote } }
+      )
+    } catch (error) {
+      alert(error.message || '오류가 발생했습니다.')
+      console.error(error)
+    } finally {
+      setIsOpeningDm(false)
     }
   }
 
@@ -308,6 +341,15 @@ function PostCard({ post, onAvatarClick, onWorldClick, showWorldBadge = true, on
               >
                 {likeCount}
               </button>
+              {!isMine && (
+                  <button
+                      onClick={handleContinueInDm}
+                      disabled={isOpeningDm}
+                      className="ml-2 text-xs text-gray-400 hover:text-gray-600 disabled:opacity-50"
+                  >
+                    DM에서 이어가기
+                  </button>
+              )}
             </div>
 
             {!isEditing && (
