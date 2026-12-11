@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { authFetch, BASE_URL } from '../utils/api'
 import { shouldSubmitOnEnter } from '../utils/enterSubmit'
+import { useNavigate } from 'react-router-dom'
+import { findConversationWith } from '../utils/dmApi'
 
 // 답글을 깊이와 상관없이 한 줄로 펼친다 (작성 시각순)
 function flattenReplies(replies) {
@@ -26,6 +28,8 @@ function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged, onAvat
 
   const [isSubmittingReply, setIsSubmittingReply] = useState(false)
   const [isUpdating, setIsUpdating] = useState(false)
+  const navigate = useNavigate()
+  const [isOpeningDm, setIsOpeningDm] = useState(false)
 
   const myUserId = localStorage.getItem('userId')
   const isMine = String(comment.userId) === myUserId
@@ -130,6 +134,35 @@ function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged, onAvat
     }
   }
 
+  // 이 댓글을 인용해서 DM으로 이어간다 (방이 있으면 그 방, 없으면 새 방)
+  const handleContinueInDm = async () => {
+    if (isOpeningDm || !comment.avatarId) return
+
+    if (!localStorage.getItem('accessToken')) {
+      alert('로그인 또는 회원가입이 필요합니다.')
+      return
+    }
+    setIsOpeningDm(true)
+
+    try {
+      const quote = {
+        commentId: comment.commentId,
+        authorName: comment.avatarName,
+        content: comment.content,
+      }
+      const conversationId = await findConversationWith(comment.avatarId)
+      navigate(
+          conversationId ? `/dm/${conversationId}` : `/dm/new/${comment.avatarId}`,
+          { state: { quote } }
+      )
+    } catch (error) {
+      alert(error.message || '오류가 발생했습니다.')
+      console.error(error)
+    } finally {
+      setIsOpeningDm(false)
+    }
+  }
+
   return (
       <div className={isReply ? 'ml-10 mt-2' : 'mt-3'}>
         <div className="flex items-start gap-2">
@@ -198,6 +231,16 @@ function CommentItem({ comment, isReply, onReplySubmit, onCommentChanged, onAvat
                   >
                     답글쓰기
                   </button>
+
+                  {!isMine && (
+                      <button
+                          onClick={handleContinueInDm}
+                          disabled={isOpeningDm}
+                          className="hover:text-gray-600 disabled:opacity-50"
+                      >
+                        DM에서 이어가기
+                      </button>
+                  )}
 
                   {!isReply && allReplies.length > 0 && (
                       <button

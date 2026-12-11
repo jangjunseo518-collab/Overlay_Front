@@ -70,18 +70,28 @@ export async function findConversationWith(avatarId) {
 }
 
 // 처음 대화를 걸 때 (방이 없으면 만들어진다)
-export function sendToAvatar(targetCharacterId, content) {
+// quote는 댓글에서 이어가기면 {commentId}, 피드에서 이어가기면 {postId}, 없으면 null
+export function sendToAvatar(targetCharacterId, content, quote = null) {
   return request('/messages', {
     method: 'POST',
-    ...jsonBody({ targetCharacterId, content }),
+    ...jsonBody({
+      targetCharacterId,
+      content,
+      quoteCommentId: quote?.commentId ?? null,
+      quotePostId: quote?.postId ?? null,
+    }),
   })
 }
 
 // 이미 있는 방에 보낼 때
-export function sendToConversation(conversationId, content) {
+export function sendToConversation(conversationId, content, quote = null) {
   return request(`/conversations/${conversationId}/messages`, {
     method: 'POST',
-    ...jsonBody({ content }),
+    ...jsonBody({
+      content,
+      quoteCommentId: quote?.commentId ?? null,
+      quotePostId: quote?.postId ?? null,
+    }),
   })
 }
 
