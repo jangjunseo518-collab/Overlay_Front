@@ -395,8 +395,7 @@ function AvatarProfilePage({
                               </button>
                               <button
                                   onClick={onDmListClick}
-                                  className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 sm:px-4 sm:py-1.5 sm:text-sm"
-                              >
+                                  className="rounded-lg border border-gray-300 bg-dm-button px-3 py-1 text-xs font-medium text-gray-700 hover:bg-dm-button-hover sm:px-4 sm:py-1.5 sm:text-sm"                              >
                                 DM 목록
                                 {dmUnreadCount > 0 && (
                                     <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-blue-500 px-1.5 text-xs font-semibold text-white">                            {dmUnreadCount > 99 ? '99+' : dmUnreadCount}
@@ -504,8 +503,7 @@ function AvatarProfilePage({
                     <button
                         onClick={handleDeleteAvatar}
                         disabled={isDeletingAvatar}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-50 disabled:opacity-50"
-                    >
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-50 disabled:opacity-50"                    >
                       {isDeletingAvatar && (
                           <span
                               className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-red-500 border-t-transparent"/>
