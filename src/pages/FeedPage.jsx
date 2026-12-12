@@ -4,6 +4,7 @@ import DeleteAccountModal from '../components/DeleteAccountModal'
 import AvatarListModal from '../components/AvatarListModal'
 import { authFetch, BASE_URL } from '../utils/api'
 import {useDmUnreadCount} from '../utils/useDmUnreadCount'
+import { toggleTheme, isDark } from '../utils/theme'
 
 function FeedPage({ isLoggedIn, onLoginClick, onCreateWorldClick,
   onCreateAvatarClick, onCreatePostClick, onAvatarClick, onLogoutClick,
@@ -22,6 +23,7 @@ function FeedPage({ isLoggedIn, onLoginClick, onCreateWorldClick,
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [latestSeenPostId, setLatestSeenPostId] = useState(null)
   const [newPostCount, setNewPostCount] = useState(0)
+  const [dark, setDark] = useState(isDark())
 
   const dmUnreadCount = useDmUnreadCount(isLoggedIn && !!myActiveAvatar)
 
@@ -282,6 +284,12 @@ function FeedPage({ isLoggedIn, onLoginClick, onCreateWorldClick,
                       className="block w-full border-t border-gray-100 px-4 py-2.5 text-left text-sm text-gray-500 hover:bg-gray-50"
                   >
                     튜토리얼 다시 보기
+                  </button>
+                  <button
+                      onClick={() => setDark(toggleTheme() === 'dark')}
+                      className="block w-full border-t border-gray-100 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
+                  >
+                    {dark ? '라이트 모드' : '다크 모드'}
                   </button>
                   {isLoggedIn && (
                       <button

@@ -1,4 +1,4 @@
-import {useState, useEffect} from 'react'
+import {useState} from 'react'
 import {Routes, Route, useNavigate} from 'react-router-dom'
 import LoginPage from './pages/LoginPage'
 import SignUpPage from './pages/SignUpPage'
@@ -20,13 +20,6 @@ function App() {
       !!localStorage.getItem('accessToken'))
   const [signUpEmail, setSignUpEmail] = useState('')
   const [showTutorial, setShowTutorial] = useState(false)
-
-  useEffect(() => {
-    const seen = localStorage.getItem('tutorialSeen')
-    if (!seen) {
-      setShowTutorial(true)
-    }
-  }, [])
 
   const handleLogout = () => {
     localStorage.removeItem('accessToken')
@@ -160,7 +153,6 @@ function App() {
                     onCreateAvatarClick={() => navigate('/create-avatar')}
                     onCreateWorldClick={() => navigate('/create-world')}
                     onWorldListClick={() => navigate('/worlds')}
-                    onWorldListClick={() => navigate('/worlds')}
                     onDmListClick={() => navigate('/dm')}
                     onDmRoomClick={(conversationId) => navigate(
                         `/dm/${conversationId}`)}
@@ -205,6 +197,10 @@ function App() {
                     onDmRoomClick={(conversationId) => navigate(
                         `/dm/${conversationId}`)}
                     onLoginClick={() => navigate('/login')}
+                    onCreateAvatarClick={() => navigate('/create-avatar')}
+                    onCreateWorldClick={() => navigate('/create-world')}
+                    onCreatePostClick={() => navigate('/create-post')}
+                    onWorldListClick={() => navigate('/worlds')}
                 />
               }
           />
