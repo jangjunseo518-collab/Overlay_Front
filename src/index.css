@@ -1,1 +1,39 @@
 @import "tailwindcss";
+
+/* 클래스 기반 다크 모드: <html class="dark">일 때만 적용된다 */
+@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --color-blue-500: #1064ff;  /* 파란 버튼 평소 색 (어둡게) */
+  --color-blue-600: #619bfa;  /* 파란 버튼 hover 색 (밝게) */
+  --color-dm-button: #ffffff;        /* DM 목록 버튼 평소 배경 (라이트) */
+  --color-dm-button-hover: #efefef;  /* DM 목록 버튼 hover 배경 (라이트) */
+}
+
+/* 회색 색상표를 뒤집는다. 숫자가 클수록 글자가 밝아지고, 작을수록 배경이 어두워진다 */
+.dark {
+  color-scheme: dark; /* 입력창, 스크롤바 같은 기본 요소도 어둡게 */
+
+  --color-gray-50: #2a2a2a;   /* 게시글 카드 헤드라인 색 & DM목록 호버 색 */
+  --color-gray-100: #232222;  /* 배경 */
+  --color-gray-200: #404242;  /* 테두리, 아바타 자리 표시 */
+  --color-gray-300: #2d2e2f;  /* 입력창 테두리 */
+  --color-gray-400: #8b94a3;  /* 흐린 글씨, 시간 표시 */
+  --color-gray-500: #a3abb8;  /* 프로필의 소개글·팔로우 수,← 돌아가기, 글씨,
+                                회원 탈퇴 모달의 안내 문구, 봇 노트 패널 메시지 */
+  --color-gray-600: #c5ccd6;  /* 댓글의 답글쓰기·수정·삭제 같은 작은 버튼 위에 마우스를 올렸을 때
+                                 색, 봇 유저 소개 패널의 체크박스 옆 글씨 */
+  --color-gray-700: #dde1e8;  /* 댓글 내용 글씨, "+" 메뉴의 항목 글씨("아바타 만들기" 등),
+                                 모달 안의 강조 글씨(회원탈퇴시 이메일 강조 등) */
+  --color-gray-800: #eef0f3;  /* 게시글의 작성자 이름과 게시글 본문, 댓글 작성자 이름,
+                                 모달 제목("회원 탈퇴", 신고하기), 아바타 목록의 이름 */
+  --color-red-50: #4f4e4e;  /* 빨간 버튼·메뉴(회원 탈퇴 등)에 마우스를 올렸을 때 배경 */
+
+  --color-dm-button: #464545;        /* DM 목록 버튼 평소 배경 (다크) */
+  --color-dm-button-hover: #5e5a5a;  /* DM 목록 버튼 hover 배경 (다크) */
+
+}
+
+/* 회색 변수를 쓰지 않는 색은 따로 지정한다 (Tailwind 클래스보다 우선하도록 레이어 밖에 둔다) */
+.dark body { background-color: #0e1117; color: #eef0f3; }
+.dark .bg-white { background-color: #36383a; }  /*게시글 카드 본문 배경, 프로필 카드  배경*/
+.dark .hover\:text-black:hover { color: #f8f9fb; }

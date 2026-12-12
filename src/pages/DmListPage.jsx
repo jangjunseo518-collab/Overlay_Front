@@ -2,8 +2,12 @@ import {useState, useEffect} from 'react'
 import {authFetch, BASE_URL} from '../utils/api'
 import {fetchConversations} from '../utils/dmApi'
 import {formatRelativeTime} from '../utils/dmFormat'
+import FloatingActionMenu from '../components/FloatingActionMenu'
 
-function DmListPage({onClose, onAvatarClick, onDmRoomClick, onLoginClick}) {
+function DmListPage({
+  onClose, onAvatarClick, onDmRoomClick, onLoginClick,
+  onCreateAvatarClick, onCreateWorldClick, onCreatePostClick, onWorldListClick
+}) {
   const [conversations, setConversations] = useState(null) // null = 불러오는 중
   const [activeAvatar, setActiveAvatar] = useState(null)
 
@@ -161,6 +165,16 @@ function DmListPage({onClose, onAvatarClick, onDmRoomClick, onLoginClick}) {
                 ))}
               </div>
           )}
+
+          <div className="sticky bottom-16 flex justify-end pr-2">
+            <FloatingActionMenu
+                onCreateAvatarClick={onCreateAvatarClick}
+                onCreateWorldClick={onCreateWorldClick}
+                onCreatePostClick={onCreatePostClick}
+                onWorldListClick={onWorldListClick}
+                onAvatarClick={onAvatarClick}
+            />
+          </div>
         </div>
       </div>
   )

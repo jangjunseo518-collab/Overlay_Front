@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { authFetch, BASE_URL } from '../utils/api'
 import AvatarListModal from './AvatarListModal'
+import { toggleTheme, isDark } from '../utils/theme'
 
 function FloatingActionMenu({
   onCreateAvatarClick, onCreateWorldClick, onCreatePostClick,
@@ -10,6 +11,7 @@ function FloatingActionMenu({
   const [myAvatars, setMyAvatars] = useState([])
   const [showAvatarPicker, setShowAvatarPicker] = useState(false)
   const [isSwitchingAvatar, setIsSwitchingAvatar] = useState(false)
+  const [dark, setDark] = useState(isDark())
   const menuRef = useRef(null)
 
   useEffect(() => {
@@ -115,6 +117,12 @@ function FloatingActionMenu({
               className="block w-full border-t border-gray-100 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
           >
             세계관 둘러보기
+          </button>
+          <button
+              onClick={() => setDark(toggleTheme() === 'dark')}
+              className="block w-full border-t border-gray-100 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
+          >
+            {dark ? '라이트 모드' : '다크 모드'}
           </button>
         </div>
 
