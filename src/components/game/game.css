@@ -1,0 +1,59 @@
+@keyframes game-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.game-fade-in { animation: game-fade-in 0.6s ease both; }
+
+@keyframes game-enter-left {
+  from { opacity: 0; transform: translateX(-6cqw); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes game-enter-right {
+  from { opacity: 0; transform: translateX(6cqw); }
+  to { opacity: 1; transform: none; }
+}
+.game-actor-enter-left { animation: game-enter-left 0.5s ease-out both; }
+.game-actor-enter-right { animation: game-enter-right 0.5s ease-out both; }
+
+@keyframes game-breathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-0.35cqw) scaleY(1.006); }
+}
+.game-breathe { animation: game-breathe 4s ease-in-out infinite; transform-origin: bottom center; }
+
+.game-actor-dim { filter: brightness(0.65); }
+
+@keyframes game-blink {
+  50% { opacity: 0; }
+}
+.game-blink { animation: game-blink 1s steps(2) infinite; }
+
+@keyframes game-rain-fall {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: -1.2cqw 18cqw, -2cqw 28cqw; }
+}
+.game-rain {
+  background-color: rgba(20, 30, 50, 0.12);
+  background-image:
+      linear-gradient(100deg, transparent 47%, rgba(210, 225, 255, 0.5) 50%, transparent 53%),
+      linear-gradient(100deg, transparent 48%, rgba(210, 225, 255, 0.3) 50%, transparent 52%);
+  background-size: 4cqw 9cqw, 7cqw 14cqw;
+  animation: game-rain-fall 0.7s linear infinite;
+}
+
+@keyframes game-snow-fall {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 2cqw 14cqw, -3cqw 22cqw; }
+}
+.game-snow {
+  background-image:
+      radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 0.3cqw, transparent 0.4cqw),
+      radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 0.2cqw, transparent 0.3cqw);
+  background-size: 7cqw 7cqw, 11cqw 11cqw;
+  animation: game-snow-fall 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-rain, .game-snow, .game-breathe, .game-blink, .game-fade-in,
+  .game-actor-enter-left, .game-actor-enter-right { animation: none; }
+}
