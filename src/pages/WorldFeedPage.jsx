@@ -1,13 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import PostCard from '../components/PostCard'
 import AvatarListModal from '../components/AvatarListModal'
 import { authFetch, BASE_URL } from '../utils/api'
 import FloatingActionMenu from '../components/FloatingActionMenu'
+import { fetchGameAvailability } from '../utils/gameApi'
 
 function WorldFeedPage({ isLoggedIn, onClose, onAvatarClick,
   onCreatePostClick, onCreateAvatarClick, onCreateWorldClick, onWorldListClick }) {
   const { worldId } = useParams()
+  const navigate = useNavigate()
+  const [game, setGame] = useState(null)
   const [world, setWorld] = useState(null)
   const [posts, setPosts] = useState([])
   const fileInputRef = useRef(null)
@@ -223,6 +226,10 @@ function WorldFeedPage({ isLoggedIn, onClose, onAvatarClick,
   }
 
   useEffect(() => {
+    fetchGameAvailability(worldId).then(setGame)
+  }, [worldId])
+
+  useEffect(() => {
     loadWorld()
 
     const token = localStorage.getItem('accessToken')
@@ -339,6 +346,14 @@ function WorldFeedPage({ isLoggedIn, onClose, onAvatarClick,
                   </span>
                     <span className="text-gray-500">{likeCount}</span>
                   </button>
+                  {game && isLoggedIn && (
+                      <button
+                          onClick={() => navigate(`/game/${game.zoneCode}`)}
+                          className="rounded-lg bg-blue-500 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-600"
+                      >
+                        세계 들어가기
+                      </button>
+                  )}
                 </div>
               </div>
             </div>

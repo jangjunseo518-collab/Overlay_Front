@@ -13,6 +13,7 @@ import WorldListPage from './pages/WorldListPage'
 import TutorialModal from './components/TutorialModal'
 import DmListPage from './pages/DmListPage'
 import DmRoomPage from './pages/DmRoomPage'
+import GameScenePage from './pages/GameScenePage'
 
 function App() {
   const navigate = useNavigate()
@@ -177,6 +178,9 @@ function App() {
                 />
               }
           />
+
+          <Route path="/game/:zoneCode" element={<GameScenePage />} />
+
 
           <Route
               path="/worlds"
