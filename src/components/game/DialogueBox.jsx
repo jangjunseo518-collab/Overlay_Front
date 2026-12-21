@@ -2,9 +2,9 @@ import {useEffect, useState} from 'react'
 import {formatDialogue} from '../../utils/formatDialogue'
 
 // 글상자. 이름표는 말하는 사람이 왼쪽이면 왼쪽, 오른쪽이면 오른쪽에 붙는다.
-// 대사는 한 글자씩 나오고, 누르면 끝까지 보여 준 뒤 다음 대사로 넘어간다.
-// 대사가 모두 끝나면 선택지가 나온다.
-export default function DialogueBox({beat, choices, onAdvance, hasMore}) {
+// 대사가 있으면 한 글자씩 나오고, 누르면 끝까지 보여 준 뒤 다음 대사로 넘어간다.
+// 대사를 다 보여 준 뒤에는 선택지가 나온다. footer 가 있으면 선택지 대신 footer 를 보여 준다(대화 입력줄).
+export default function DialogueBox({beat, choices, footer, onAdvance, hasMore}) {
   const text = beat ? formatDialogue(beat.text) : ''
   // 대사가 바뀌면 부모가 key 를 바꿔 이 상자를 새로 만들므로, 처음 값만 정하면 된다
   const reduce = typeof window !== 'undefined' && window.matchMedia
@@ -60,7 +60,13 @@ export default function DialogueBox({beat, choices, onAdvance, hasMore}) {
               </p>
           )}
 
-          {showChoices && (
+          {showChoices && footer && (
+              <div className={beat ? 'mt-[1.6cqw]' : ''} onClick={(e) => e.stopPropagation()}>
+                {footer}
+              </div>
+          )}
+
+          {showChoices && !footer && (
               <div
                   className={`flex flex-wrap gap-[1.2cqw] ${beat ? 'mt-[1.6cqw]' : ''}`}
                   onClick={(e) => e.stopPropagation()}
